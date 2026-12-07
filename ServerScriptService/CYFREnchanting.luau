@@ -278,5 +278,43 @@ function Enchanting.Roll(
     return true,enchant
 end
 
+
+-- ACHIEVEMENTS310H
+
+do
+    local AchievementCore = require(
+        game.ServerScriptService.CYFRAchievementCore
+    )
+
+    local original = Enchanting.Roll
+
+    assert(type(original)=="function")
+
+    function Enchanting.Roll(...)
+        local args = table.pack(...)
+        local results = table.pack(original(...))
+
+        if results[1]==true then
+
+            local ok,err = pcall(function()
+
+                        local d = args[1]
+
+        AchievementCore.Record(
+            d,"TotalEnchants",1
+        )
+    
+
+            end)
+
+            if not ok then
+                warn("Achievement hook:",err)
+            end
+        end
+
+        return table.unpack(results,1,results.n)
+    end
+end
+
 return Enchanting
 

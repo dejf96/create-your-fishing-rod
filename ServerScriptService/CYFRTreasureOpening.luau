@@ -458,4 +458,58 @@ function VolcanoTarget.Open(d,id,items)
 end
 
 
+
+-- ACHIEVEMENTS310H
+
+do
+    local AchievementCore = require(
+        game.ServerScriptService.CYFRAchievementCore
+    )
+
+    local original = Opening.Open
+
+    assert(type(original)=="function")
+
+    function Opening.Open(...)
+        local args = table.pack(...)
+        local results = table.pack(original(...))
+
+        if results[1]==true then
+
+            local ok,err = pcall(function()
+
+                        local d = args[1]
+
+        AchievementCore.Record(
+            d,"TotalChestsOpened",1
+        )
+
+        local result = results[2]
+
+        if type(result)=="table" then
+
+            local cash = result.Cash
+
+            if type(cash)=="number"
+                and cash>0 then
+
+                AchievementCore.Record(
+                    d,"LifetimeCashEarned",
+                    math.floor(cash)
+                )
+            end
+        end
+    
+
+            end)
+
+            if not ok then
+                warn("Achievement hook:",err)
+            end
+        end
+
+        return table.unpack(results,1,results.n)
+    end
+end
+
 return Opening

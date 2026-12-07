@@ -334,6 +334,33 @@ require(
         stats.Kills = math.min(
             1e9,stats.Kills+1
         )
+        -- ACHIEVEMENTS310H
+
+        do
+            local ok,err = pcall(function()
+
+                local core = require(
+                    game.ServerScriptService
+                        .CYFRAchievementCore
+                )
+
+                core.Record(d,"TotalBossKills",1)
+
+                if payout>0 then
+
+                    core.Record(
+                        d,"LifetimeCashEarned",
+                        math.floor(payout)
+                    )
+                end
+            end)
+
+            if not ok then
+                warn("Boss achievement:",err)
+            end
+        end
+
+
 
         stats.Damage = math.min(
             MAX_CASH,stats.Damage+entry.Damage

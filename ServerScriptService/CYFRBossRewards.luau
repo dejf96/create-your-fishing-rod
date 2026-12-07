@@ -317,5 +317,43 @@ function Rewards.Start(getData,notify)
     print("[BOSS REWARDS] Connected")
 end
 
+
+-- ACHIEVEMENTS310H
+
+do
+    local AchievementCore = require(
+        game.ServerScriptService.CYFRAchievementCore
+    )
+
+    local original = Rewards.Grant
+
+    assert(type(original)=="function")
+
+    function Rewards.Grant(...)
+        local args = table.pack(...)
+        local results = table.pack(original(...))
+
+        if results[1]==true then
+
+            local ok,err = pcall(function()
+
+                        local d = args[3]
+
+        AchievementCore.Record(
+            d,"TotalBossKills",1
+        )
+    
+
+            end)
+
+            if not ok then
+                warn("Achievement hook:",err)
+            end
+        end
+
+        return table.unpack(results,1,results.n)
+    end
+end
+
 return Rewards
 
